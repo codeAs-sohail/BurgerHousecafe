@@ -22,18 +22,24 @@ app.use(cors());
 app.use(express.json({ limit: '100kb' }));
 
 function normalizeIndianPhone(raw) {
-  const stripped = String(raw || '')
-    .trim()
-    .replace(/^\+91/, '')
-    .replace(/[\s-]/g, '');
-  return stripped;
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 14 && digits.startsWith('0091')) {
+    digits = digits.slice(4);
+  } else if (digits.length === 13 && digits.startsWith('091')) {
+    digits = digits.slice(3);
+  } else if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return digits;
 }
 
 const indianMobileSchema = z
   .string()
   .transform(normalizeIndianPhone)
-  .refine((val) => /^[6-9]\d{9}$/.test(val), {
-    message: 'Enter a valid 10-digit Indian mobile number starting with 6–9.',
+  .refine((val) => /^\d{10}$/.test(val), {
+    message: 'Enter a valid 10-digit mobile number.',
   });
 
 const orderSchema = z.object({
@@ -71,8 +77,8 @@ const optionalIndianMobileSchema = z
   .optional()
   .default('')
   .transform(normalizeIndianPhone)
-  .refine((val) => val === '' || /^[6-9]\d{9}$/.test(val), {
-    message: 'Enter a valid 10-digit Indian mobile number starting with 6–9.',
+  .refine((val) => val === '' || /^\d{10}$/.test(val), {
+    message: 'Enter a valid 10-digit mobile number.',
   });
 
 const optionalEmailSchema = z

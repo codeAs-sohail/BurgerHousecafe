@@ -28,6 +28,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { siteConfig } from '@/data/siteConfig';
 import { useOpenStatus } from '@/hooks/useOpenStatus';
 import { api } from '@/lib/api';
+import { normalizePhone } from '@/lib/format';
 
 const TOPICS = [
   'General Question',
@@ -36,19 +37,13 @@ const TOPICS = [
   'Catering / Events',
 ];
 
-const normalizePhone = (raw) =>
-  String(raw || '')
-    .trim()
-    .replace(/^\+91/, '')
-    .replace(/[\s-]/g, '');
-
 const contactFormSchema = z.object({
   name: z.string().trim().min(2, 'Enter your full name (at least 2 characters).'),
   phone: z
     .string()
     .transform(normalizePhone)
-    .refine((v) => /^[6-9]\d{9}$/.test(v), {
-      message: 'Enter a valid 10-digit Indian mobile number (starts with 6–9).',
+    .refine((v) => /^\d{10}$/.test(v), {
+      message: 'Enter a valid 10-digit mobile number.',
     }),
   email: z.string().trim().email('Enter a valid email address.'),
   topic: z.string().min(2, 'Please choose a topic.'),
@@ -387,8 +382,9 @@ export default function ContactPage() {
                     <Input
                       id="ct-phone"
                       type="tel"
-                      inputMode="numeric"
-                      maxLength={14}
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={18}
                       value={form.phone}
                       onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
                       placeholder="98490 12345"

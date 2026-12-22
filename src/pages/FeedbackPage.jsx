@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
+import { normalizePhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const STAR_OPTIONS = [
@@ -29,12 +30,6 @@ const STANDOUT_TAGS = [
   'Service',
 ];
 
-const normalizePhone = (raw) =>
-  String(raw || '')
-    .trim()
-    .replace(/^\+91/, '')
-    .replace(/[\s-]/g, '');
-
 const feedbackFormSchema = z.object({
   rating: z.number().int().min(1, 'Please select a star rating.').max(5),
   name: z.string().trim().min(2, 'Enter your full name (at least 2 characters).'),
@@ -43,8 +38,8 @@ const feedbackFormSchema = z.object({
     .optional()
     .default('')
     .transform(normalizePhone)
-    .refine((val) => val === '' || /^[6-9]\d{9}$/.test(val), {
-      message: 'Enter a valid 10-digit Indian mobile number (starts with 6–9).',
+    .refine((val) => val === '' || /^\d{10}$/.test(val), {
+      message: 'Enter a valid 10-digit mobile number.',
     }),
   email: z
     .string()
@@ -332,8 +327,9 @@ export default function FeedbackPage() {
                     <Input
                       id="fb-phone"
                       type="tel"
-                      inputMode="numeric"
-                      maxLength={14}
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={18}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="98490 12345"

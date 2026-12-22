@@ -27,15 +27,9 @@ import { useCart } from '@/context/CartContext';
 import { useOrders } from '@/context/OrdersContext';
 import { siteConfig } from '@/data/siteConfig';
 import { api } from '@/lib/api';
-import { formatINR, formatPhone } from '@/lib/format';
+import { formatINR, formatPhone, normalizePhone } from '@/lib/format';
 import { animateOrderConfirmed } from '@/lib/motion';
 import { cn } from '@/lib/utils';
-
-const normalizePhone = (raw) =>
-  String(raw || '')
-    .trim()
-    .replace(/^\+91/, '')
-    .replace(/[\s-]/g, '');
 
 const trackOrderSchema = z
   .object({
@@ -44,8 +38,8 @@ const trackOrderSchema = z
     phone: z
       .string()
       .transform(normalizePhone)
-      .refine((v) => /^[6-9]\d{9}$/.test(v), {
-        message: 'Enter a valid 10-digit Indian mobile number (starts with 6–9).',
+      .refine((v) => /^\d{10}$/.test(v), {
+        message: 'Enter a valid 10-digit mobile number.',
       }),
     orderType: z.enum(['delivery', 'pickup']),
     distanceKm: z.coerce.number().min(0).max(20),
@@ -648,8 +642,9 @@ export default function TrackOrderPage() {
                     <Input
                       id="track-phone"
                       type="tel"
-                      inputMode="numeric"
-                      maxLength={14}
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={18}
                       value={form.phone}
                       onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
                       placeholder="98490 12345"
