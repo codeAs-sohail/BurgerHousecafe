@@ -64,7 +64,7 @@ export default function MapLocationPicker({
     initialLocation || {
       lat: HYDERABAD_CENTER.lat,
       lng: HYDERABAD_CENTER.lng,
-      accuracy: null,
+      accuracy: undefined,
       label: 'Hyderabad (Drag pin or tap map to set exact spot)',
       mapsUrl: `https://maps.google.com/?q=${HYDERABAD_CENTER.lat},${HYDERABAD_CENTER.lng}`,
     }
@@ -92,7 +92,7 @@ export default function MapLocationPicker({
     setSelectedPin({
       lat: roundedLat,
       lng: roundedLng,
-      accuracy: opts.accuracy ?? null,
+      accuracy: typeof opts.accuracy === 'number' ? opts.accuracy : undefined,
       label: opts.label || `Pin (${roundedLat}, ${roundedLng})`,
       mapsUrl,
     });

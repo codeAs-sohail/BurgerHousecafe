@@ -35,12 +35,15 @@ function normalizeIndianPhone(raw) {
   return digits;
 }
 
-const indianMobileSchema = z
-  .string()
-  .transform(normalizeIndianPhone)
-  .refine((val) => /^\d{10}$/.test(val), {
-    message: 'Enter a valid 10-digit mobile number.',
-  });
+const indianMobileSchema = z.preprocess(
+  (val) => (val == null ? '' : String(val)),
+  z
+    .string()
+    .transform(normalizeIndianPhone)
+    .refine((val) => /^\d{10}$/.test(val), {
+      message: 'Enter a valid 10-digit mobile number.',
+    })
+);
 
 const orderSchema = z.object({
   customer: z.object({
@@ -55,9 +58,9 @@ const orderSchema = z.object({
     .object({
       lat: z.number(),
       lng: z.number(),
-      accuracy: z.number().optional(),
-      mapsUrl: z.string().optional(),
-      label: z.string().optional(),
+      accuracy: z.number().nullable().optional(),
+      mapsUrl: z.string().nullable().optional(),
+      label: z.string().nullable().optional(),
     })
     .nullable()
     .optional(),
@@ -72,23 +75,25 @@ const orderSchema = z.object({
     .min(1, 'Order must include at least one item.'),
 });
 
-const optionalIndianMobileSchema = z
-  .string()
-  .optional()
-  .default('')
-  .transform(normalizeIndianPhone)
-  .refine((val) => val === '' || /^\d{10}$/.test(val), {
-    message: 'Enter a valid 10-digit mobile number.',
-  });
+const optionalIndianMobileSchema = z.preprocess(
+  (val) => (val == null ? '' : String(val)),
+  z
+    .string()
+    .transform(normalizeIndianPhone)
+    .refine((val) => val === '' || /^\d{10}$/.test(val), {
+      message: 'Enter a valid 10-digit mobile number.',
+    })
+);
 
-const optionalEmailSchema = z
-  .string()
-  .optional()
-  .default('')
-  .transform((val) => String(val || '').trim())
-  .refine((val) => val === '' || z.string().email().safeParse(val).success, {
-    message: 'Enter a valid email address.',
-  });
+const optionalEmailSchema = z.preprocess(
+  (val) => (val == null ? '' : String(val)),
+  z
+    .string()
+    .transform((val) => val.trim())
+    .refine((val) => val === '' || z.string().email().safeParse(val).success, {
+      message: 'Enter a valid email address.',
+    })
+);
 
 const feedbackSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),
